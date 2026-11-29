@@ -1,81 +1,102 @@
-helloe we hit single
+D-Side Redux Mobile
 
-Havee fun with NightmareVision V1! (***[follow me on twitter](https://twitter.com/DuskieWhy)***)
+Hello! We hit single.
 
-![](https://github.com/NMVTeam/NightmareVision/blob/dev/assets/game/images/branding/watermarks/NMV.png)
+Have fun with D-Side Redux Mobile, a mobile-focused adaptation of D-Side Redux powered by NightmareVision Mobile.
 
+https://static.wikia.nocookie.net/fridaynightfunking/images/f/fc/DSideReduxLogo.png/revision/latest/scale-to-width/360?cb=20261128102908
 
+---
 
-## Special thanks to...
+About the Port
 
-* ShadowMario and Co. for [Psych engine](https://github.com/ShadowMario/FNF-PsychEngine)
+D-Side Redux Mobile is a mobile adaptation built on top of "NightmareVision Mobile" (https://github.com/BrenninhoTools/NightmareVision-Mobile).
 
-* Nebula_Zorua for the [specific Psych fork](https://github.com/nebulazorua/exe-psych-fork) NMV is built off and for the Modchart backend
+This project aims to bring the D-Side Redux experience to Android devices while preserving its original content and gameplay.
 
-* Rozebud for the chart editor little buddies ([Check out their engine too](https://github.com/ThatRozebudDude/FPS-Plus-Public))
+Features
 
-* FunkinCrew for their [Lime](https://github.com/FunkinCrew/lime), [Openfl](https://github.com/FunkinCrew/openfl), [Hxcpp](https://github.com/FunkinCrew/hxcpp) forks
+- Android-focused optimizations.
+- Mobile touchscreen controls.
+- Widescreen support improvements.
+- Flixel Animate atlas loading fixes and compatibility work.
+- Mobile-friendly gameplay experience.
+- GitHub Actions build workflow.
 
-* MaybeMaru for [MoonChart](https://github.com/MaybeMaru/moonchart) and [Flixel-Animate](https://github.com/MaybeMaru/flixel-animate)
+Some features may still be under development.
 
+---
 
-# How to compile NMV Engine
+How to Compile
 
-### Quick Note
-- Haxe 4.3.6 and Haxelib 4.2.0 or newer is expected
-- This engine ENFORCES the use of local libraries with hxpkg/hmm to prevent issues in relation to `hxvlc`
-- The expected library versions are listed within the .hxpkg file. 
+Requirements
 
-if compilation errors arise, Ensure your Haxe version is correct and your haxelibs match what is listed in the .hxpkg file
+- Haxe 4.3.6
+- Haxelib 4.2.0 or newer.
+- Git.
+- Android SDK and NDK.
+- Java Development Kit (JDK).
+- Required libraries listed in ".hxpkg".
 
-## Download the prerequisites... (skip this if you already have compiled any fnf project, or any flixel project basically lol)
+Install Dependencies
 
-[Haxe](https://haxe.org/download/)
+Open a terminal in the project directory and run:
 
-[Git](https://git-scm.com/downloads)
-
-[VS Community Build Tools](https://aka.ms/vs/17/release/vs_BuildTools.exe)
-
-within the VS Community Installer, download `Desktop development with c++`
-
-### Download the projects required libraries...
-***
-#### Recommended Method (Slower)
-In a cmd within the project directory, in order run...
-
-```sh
 haxelib git hxpkg https://github.com/ADA-Funni/hxpkg add-hmm-compatibility
 haxelib run hxpkg install
-```
 
+Setup Lime
 
-#### Advanced Method (Faster)
-> [!IMPORTANT]
-> This requires [Rust](https://rust-lang.org/tools/install/) to be installed!
+After installing the required libraries:
 
-In a cmd within the project directory, in order run...
+haxelib run lime rebuild cpp -release
 
-```sh
-haxelib git hxpkg https://github.com/ADA-Funni/hxpkg add-hmm-compatibility
-haxelib run hxpkg to-hmm
+Build
 
-cargo install --git https://github.com/ninjamuffin99/hmm-rs hmm-rs
-hmm-rs clean
-hmm-rs install
+For Windows:
 
-haxelib fixrepo
+haxelib run lime test windows -release
 
-haxelib install hmm
-haxelib remove grig.audio
-haxelib run hmm reinstall grig.audio
+For Android:
 
-haxelib fixrepo
-```
-***
+haxelib run lime build android -release
 
-## Setup Lime
-After that is complete, run `haxelib run lime rebuild cpp -release`
+Additional Android SDK/NDK configuration may be required.
 
-Then, run `haxelib run lime test windows -release` and you should be compiling
+---
 
-If you get errors related to lime, run [limeFixer](https://github.com/DuskieWhy/NightmareVision/blob/dev/projFiles/limeFixer.bat) and try again
+Special Thanks
+
+- ShadowMario and the Psych Engine team for "Psych Engine" (https://github.com/ShadowMario/FNF-PsychEngine).
+
+- BrenninhoTools and the NightmareVision team for "NightmareVision Mobile" (https://github.com/BrenninhoTools/NightmareVision-Mobile), which serves as the foundation for this port.
+
+- Nebula_Zorua for "EXE Psych Fork" (https://github.com/nebulazorua/exe-psych-fork) and its Modchart backend.
+
+- Rozebud for the Chart Editor little buddies and "FPS Plus" (https://github.com/ThatRozebudDude/FPS-Plus-Public).
+
+- FunkinCrew for their "Lime" (https://github.com/FunkinCrew/lime), "OpenFL" (https://github.com/FunkinCrew/openfl) and "Hxcpp" (https://github.com/FunkinCrew/hxcpp) forks.
+
+- MaybeMaru for "MoonChart" (https://github.com/MaybeMaru/moonchart) and "Flixel Animate" (https://github.com/MaybeMaru/flixel-animate).
+
+- DuskieWhy for the original NightmareVision project and its contributions.
+
+- The D-Side Redux team for the original mod and its content.
+
+---
+
+Project Information
+
+Project: D-Side Redux Mobile
+Developer / Port Maintainer: HendrixFunker
+Base Engine: NightmareVision Mobile
+Original Engine: Psych Engine
+Target Platform: Android
+
+This is an unofficial community port. All original assets, trademarks and contributions belong to their respective owners.
+
+---
+
+Have fun playing D-Side Redux on mobile!
+
+Made by HendrixFunker.

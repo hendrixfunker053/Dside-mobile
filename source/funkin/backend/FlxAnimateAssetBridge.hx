@@ -2,8 +2,12 @@
 package funkin.backend;
 
 import animate.FlxAnimateAssets;
-import animate.AssetType;
-import flixel.FlxG;
+import animate.FlxAnimateAssets.AssetType;
+
+import funkin.FunkinAssets;
+
+import haxe.io.Bytes;
+import openfl.Assets;
 import openfl.display.BitmapData;
 
 using StringTools;
@@ -28,67 +32,51 @@ class FlxAnimateAssetBridge
         FlxAnimateAssets.list = listAssets;
     }
 
+    /**
+     * Checks whether an asset exists.
+     */
     static function existsAsset(path:String, type:AssetType):Bool
     {
-        return FunkinAssets.exists(path, type);
+        return FunkinAssets.exists(path, cast type);
     }
 
+    /**
+     * Retrieves text from the game's asset system.
+     */
     static function getTextAsset(path:String):String
     {
-        var content = FunkinAssets.getContent(path);
+        var content:String = FunkinAssets.getContent(path);
 
-        if (content == null) return null;
-
-        if (path.endsWith("/Animation.json") || path == "Animation.json")
+        // Keep Animation.json content compatible with FlxAnimate.
+        if (path.toLowerCase().endsWith("animation.json"))
         {
-            try
-            {
-                var data:Dynamic = haxe.Json.parse(content);
-
-                if (data != null)
-                {
-                    var md:Dynamic = Reflect.field(data, "MD");
-
-                    if (md == null)
-                    {
-                        md = {};
-                        Reflect.setField(data, "MD", md);
-                    }
-
-                    if (Reflect.field(md, "FRT") == null)
-                        Reflect.setField(md, "FRT", 24);
-
-                    if (Reflect.field(md, "W") == null)
-                        Reflect.setField(md, "W", 1280);
-
-                    if (Reflect.field(md, "H") == null)
-                        Reflect.setField(md, "H", 720);
-
-                    if (Reflect.field(md, "BGC") == null)
-                        Reflect.setField(md, "BGC", "#FFFFFF");
-
-                    content = haxe.Json.stringify(data);
-                }
-            }
-            catch (e:Dynamic)
-            {
-                trace('Could not normalize Animate atlas metadata: $path ($e)');
-            }
+            content = content.replace("\r\n", "\n");
         }
 
         return content;
     }
 
-    static function getBytesAsset(path:String):haxe.io.Bytes
+    /**
+     * Retrieves bytes from the game's asset system.
+     */
+    static function getBytesAsset(path:String):Bytes
     {
         return FunkinAssets.getBytes(path);
     }
 
+    /**
+     * Retrieves bitmap data from the game's asset system.
+     */
     static function getBitmapDataAsset(path:String):BitmapData
     {
         return cast FunkinAssets.getBitmapData(path);
     }
 
+    /**
+     * Lists files from mods or packaged assets.
+     *
+     * Keep the optional parameters identical to FlxAnimateAssets.list.
+     */
     static function listAssets(
         path:String,
         ?type:AssetType,
@@ -96,58 +84,63 @@ class FlxAnimateAssetBridge
         includeSubDirectories:Bool = false
     ):Array<String>
     {
-        var assets:Array<String> = [];
+        var result:Array<String> = [];
+
+        var prefix:String = path;
+        if (!prefix.endsWith("/")) prefix += "/";
 
         #if (MODS_ALLOWED || ASSET_REDIRECT)
-        if ((library == null || library.length == 0)
-            && FileSystem.exists(path)
-            && FileSystem.isDirectory(path))
+        if (FileSystem.exists(path) && FileSystem.isDirectory(path))
         {
-            collectFiles(path, path, includeSubDirectories, assets);
-            return assets;
+            collectFiles(path, result, includeSubDirectories);
+            return result;
         }
         #end
 
-        var prefix = path;
-        if (!prefix.endsWith("/")) prefix += "/";
-
-        var allAssets = openfl.utils.Assets.list(type);
-
-        if (allAssets == null) return assets;
-
-        for (asset in allAssets)
+        for (asset in Assets.list())
         {
             if (!asset.startsWith(prefix)) continue;
 
-            var relative = asset.substr(prefix.length);
+            var relative:String = asset.substr(prefix.length);
 
-            if (includeSubDirectories || !relative.contains("/"))
-                assets.push(relative);
+            if (relative.length == 0) continue;
+
+            if (!includeSubDirectories && relative.contains("/"))
+                continue;
+
+            if (!result.contains(relative))
+                result.push(relative);
         }
 
-        return assets;
+        return result;
     }
 
     #if (MODS_ALLOWED || ASSET_REDIRECT)
+    /**
+     * Recursively collects files from a filesystem directory.
+     */
     static function collectFiles(
         directory:String,
-        root:String,
-        recursive:Bool,
-        output:Array<String>
+        output:Array<String>,
+        recursive:Bool
     ):Void
     {
+        if (!FileSystem.exists(directory) || !FileSystem.isDirectory(directory))
+            return;
+
         for (entry in FileSystem.readDirectory(directory))
         {
-            var fullPath = directory + "/" + entry;
+            var fullPath:String = directory + "/" + entry;
 
             if (FileSystem.isDirectory(fullPath))
             {
                 if (recursive)
-                    collectFiles(fullPath, root, recursive, output);
+                    collectFiles(fullPath, output, true);
             }
             else
             {
-                output.push(fullPath.substr(root.length + 1));
+                if (!output.contains(fullPath))
+                    output.push(fullPath);
             }
         }
     }

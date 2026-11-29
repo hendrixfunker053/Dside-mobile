@@ -10,9 +10,8 @@ import sys.FileSystem;
 /**
  * Connects flixel-animate's asset reader to NightmareVision's asset backend.
  *
- * flixel-animate's default reader only falls back to the filesystem on desktop.
- * NightmareVision supports dynamic mod files on mobile through FunkinAssets,
- * so atlas JSON and spritemap images must use that same backend.
+ * Supports dynamic mod files on mobile through FunkinAssets,
+ * allowing atlas JSON and spritemap images to use the same backend.
  */
 class FlxAnimateAssetBridge
 {
@@ -23,38 +22,56 @@ class FlxAnimateAssetBridge
         if (installed) return;
         installed = true;
 
-        FlxAnimateAssets.exists = (path, type) -> FunkinAssets.exists(path, type);
-        FlxAnimateAssets.getText = (path) -> getText(path);
-        FlxAnimateAssets.getBytes = (path) -> FunkinAssets.getBytes(path);
-        FlxAnimateAssets.getBitmapData = (path) -> cast FunkinAssets.getBitmapData(path);
-        FlxAnimateAssets.list = (path, type, library, includeSubDirectories) ->
-            listFiles(path, includeSubDirectories);
+        FlxAnimateAssets.exists = existsAsset;
+        FlxAnimateAssets.getText = getText;
+        FlxAnimateAssets.getBytes = getBytes;
+        FlxAnimateAssets.getBitmapData = getBitmapData;
+        FlxAnimateAssets.list = listAssets;
+    }
+
+    /**
+     * Explicitly preserves the AssetType expected by flixel-animate.
+     */
+    static function existsAsset(
+        path:String,
+        type:animate.FlxAnimateAssets.AssetType
+    ):Bool
+    {
+        return FunkinAssets.exists(path, cast type);
     }
 
     static function getText(path:String):String
     {
         var content = FunkinAssets.getContent(path);
 
-        // Some older/incomplete BTA exports store only FRT in MD.
-        // flixel-animate also reads W, H and BGC when constructing the atlas.
+        // Normalize incomplete BetterTextureAtlas metadata.
         if (path.endsWith("/Animation.json") || path == "Animation.json")
         {
             try
             {
                 var data:Dynamic = haxe.Json.parse(content);
+
                 if (data != null)
                 {
                     var md:Dynamic = Reflect.field(data, "MD");
+
                     if (md == null)
                     {
                         md = {};
                         Reflect.setField(data, "MD", md);
                     }
 
-                    if (Reflect.field(md, "FRT") == null) Reflect.setField(md, "FRT", 24);
-                    if (Reflect.field(md, "W") == null) Reflect.setField(md, "W", 1280);
-                    if (Reflect.field(md, "H") == null) Reflect.setField(md, "H", 720);
-                    if (Reflect.field(md, "BGC") == null) Reflect.setField(md, "BGC", "#FFFFFF");
+                    if (Reflect.field(md, "FRT") == null)
+                        Reflect.setField(md, "FRT", 24);
+
+                    if (Reflect.field(md, "W") == null)
+                        Reflect.setField(md, "W", 1280);
+
+                    if (Reflect.field(md, "H") == null)
+                        Reflect.setField(md, "H", 720);
+
+                    if (Reflect.field(md, "BGC") == null)
+                        Reflect.setField(md, "BGC", "#FFFFFF");
 
                     content = haxe.Json.stringify(data);
                 }
@@ -68,7 +85,33 @@ class FlxAnimateAssetBridge
         return content;
     }
 
-    static function listFiles(path:String, includeSubDirectories:Bool):Array<String>
+    static function getBytes(path:String):haxe.io.Bytes
+    {
+        return FunkinAssets.getBytes(path);
+    }
+
+    static function getBitmapData(path:String):openfl.display.BitmapData
+    {
+        return cast FunkinAssets.getBitmapData(path);
+    }
+
+    /**
+     * Matches FlxAnimateAssets.list's original optional parameter signature.
+     */
+    static function listAssets(
+        path:String,
+        ?type:animate.FlxAnimateAssets.AssetType,
+        ?library:String,
+        includeSubDirectories:Bool = false
+    ):Array<String>
+    {
+        return listFiles(path, includeSubDirectories);
+    }
+
+    static function listFiles(
+        path:String,
+        includeSubDirectories:Bool
+    ):Array<String>
     {
         #if (MODS_ALLOWED || ASSET_REDIRECT)
         if (FileSystem.exists(path) && FileSystem.isDirectory(path))
@@ -80,25 +123,37 @@ class FlxAnimateAssetBridge
         #end
 
         var prefix = path;
-        if (!prefix.endsWith("/")) prefix += "/";
+
+        if (!prefix.endsWith("/"))
+            prefix += "/";
 
         return openfl.utils.Assets.list().filter((asset:String) ->
         {
-            if (!asset.startsWith(prefix)) return false;
+            if (!asset.startsWith(prefix))
+                return false;
+
             var relative = asset.substr(prefix.length);
+
             return includeSubDirectories || !relative.contains("/");
         }).map((asset:String) -> asset.substr(prefix.length));
     }
 
     #if (MODS_ALLOWED || ASSET_REDIRECT)
-    static function collectFiles(directory:String, root:String, recursive:Bool, output:Array<String>):Void
+    static function collectFiles(
+        directory:String,
+        root:String,
+        recursive:Bool,
+        output:Array<String>
+    ):Void
     {
         for (entry in FileSystem.readDirectory(directory))
         {
             var fullPath = directory + "/" + entry;
+
             if (FileSystem.isDirectory(fullPath))
             {
-                if (recursive) collectFiles(fullPath, root, recursive, output);
+                if (recursive)
+                    collectFiles(fullPath, root, recursive, output);
             }
             else
             {

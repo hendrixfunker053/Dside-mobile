@@ -47,11 +47,6 @@ class FlxAnimateAssetBridge
     {
         var content:String = FunkinAssets.getContent(path);
 
-        // A UTF-8 BOM at the start makes haxe.Json.parse fail, so drop it
-        // (some Adobe Animate exports of spritemapN.json / Animation.json include one).
-        if (content.length > 0 && content.charCodeAt(0) == 0xFEFF)
-            content = content.substr(1);
-
         // Keep Animation.json content compatible with FlxAnimate.
         if (path.toLowerCase().endsWith("animation.json"))
         {
@@ -95,15 +90,9 @@ class FlxAnimateAssetBridge
         if (!prefix.endsWith("/")) prefix += "/";
 
         #if (MODS_ALLOWED || ASSET_REDIRECT)
-        var root:String = path;
-        while (root.length > 1 && root.endsWith("/"))
-            root = root.substr(0, root.length - 1);
-
-        if (FileSystem.exists(root) && FileSystem.isDirectory(root))
+        if (FileSystem.exists(path) && FileSystem.isDirectory(path))
         {
-            // flixel-animate filters these names with `startsWith("spritemap")`, so they have to be
-            // relative to `path` (like FileSystem.readDirectory), NOT full paths.
-            collectFiles(root, "", result, includeSubDirectories);
+            collectFiles(path, result, includeSubDirectories);
             return result;
         }
         #end
@@ -129,34 +118,29 @@ class FlxAnimateAssetBridge
     #if (MODS_ALLOWED || ASSET_REDIRECT)
     /**
      * Recursively collects files from a filesystem directory.
-     *
-     * Entries are stored relative to `root` (e.g. `spritemap1.json`, or `sub/file.json` when recursive).
      */
     static function collectFiles(
-        root:String,
-        relativeDir:String,
+        directory:String,
         output:Array<String>,
         recursive:Bool
     ):Void
     {
-        var current:String = relativeDir.length == 0 ? root : root + "/" + relativeDir;
-
-        if (!FileSystem.exists(current) || !FileSystem.isDirectory(current))
+        if (!FileSystem.exists(directory) || !FileSystem.isDirectory(directory))
             return;
 
-        for (entry in FileSystem.readDirectory(current))
+        for (entry in FileSystem.readDirectory(directory))
         {
-            var relative:String = relativeDir.length == 0 ? entry : relativeDir + "/" + entry;
-            var fullPath:String = root + "/" + relative;
+            var fullPath:String = directory + "/" + entry;
 
             if (FileSystem.isDirectory(fullPath))
             {
                 if (recursive)
-                    collectFiles(root, relative, output, true);
+                    collectFiles(fullPath, output, true);
             }
-            else if (!output.contains(relative))
+            else
             {
-                output.push(relative);
+                if (!output.contains(fullPath))
+                    output.push(fullPath);
             }
         }
     }

@@ -58,7 +58,6 @@ jobs:
                 GH_TOKEN: ${{ github.token }}
                 VERSION: ${{ inputs.version }}
                 OVERWRITE: ${{ inputs.overwrite }}
-                HAS_DISCORD_TOKEN: ${{ secrets.DISCORD_SDK_TOKEN != '' }}
               run: |
                 set -euo pipefail
                 if ! [[ "$VERSION" =~ ^[A-Za-z0-9._-]+$ ]]; then
@@ -73,9 +72,6 @@ jobs:
                 if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$VERSION" --jq .id > /dev/null 2>&1 && [ "$OVERWRITE" != "true" ]; then
                   echo "::error::Release $VERSION already exists. Run again with overwrite enabled to replace it"
                   exit 1
-                fi
-                if [ "$HAS_DISCORD_TOKEN" != "true" ]; then
-                  echo "::warning::DISCORD_SDK_TOKEN is not set, the Android build will not have Discord Rich Presence"
                 fi
                 echo "tag=$VERSION" >> "$GITHUB_OUTPUT"
 

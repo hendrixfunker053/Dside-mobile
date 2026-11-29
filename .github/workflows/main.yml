@@ -82,9 +82,6 @@ env:
     ASTC_QUALITY: medium
     BUILD_MODE: release
     CLEAN_BUILD: ${{ inputs.clean && 'true' || 'false' }}
-    DISCORD_SDK_REPO: BrenninhoTools/discord-social-sdk
-    DISCORD_SDK_VERSION: 1.11.24259
-    DISCORD_APP_ID: "1540653184530251847"
 
 jobs:
     Android:
@@ -104,7 +101,7 @@ jobs:
               uses: actions/cache/restore@v4
               with:
                 path: export/release/android/signed/NightmareVision.apk
-                key: android-output-${{ env.OUTPUT_CACHE_VERSION }}-${{ env.BUILD_MODE }}-${{ env.ASTC_ENABLED }}-${{ secrets.DISCORD_SDK_TOKEN != '' && env.DISCORD_SDK_VERSION || 'nodiscord' }}-${{ env.LIME_HASH }}-${{ inputs.buildFlags }}-${{ hashFiles('source/**', 'assets/**', 'Project.xml', '.hxpkg', 'projFiles/**', '.github/workflows/main.yml', '.github/scripts/**') }}
+                key: android-output-${{ env.OUTPUT_CACHE_VERSION }}-${{ env.BUILD_MODE }}-${{ env.ASTC_ENABLED }}-${{ env.LIME_HASH }}-${{ inputs.buildFlags }}-${{ hashFiles('source/**', 'assets/**', 'Project.xml', '.hxpkg', 'projFiles/**', '.github/workflows/main.yml', '.github/scripts/**') }}
 
             - name: Setup environment
               if: ${{ steps.output.outputs.cache-hit != 'true' }}
@@ -287,46 +284,6 @@ jobs:
                   .astc-cache/hashes.json
                 key: linux-astc-${{ env.ASTC_BLOCK }}-${{ env.ASTC_QUALITY }}-${{ hashFiles('assets/**/*.png', '.github/astc-excludes.txt') }}
 
-            - name: Restore Discord Social SDK
-              id: discordsdk
-              if: ${{ steps.output.outputs.cache-hit != 'true' }}
-              uses: actions/cache/restore@v4
-              with:
-                path: .discord-social-sdk
-                key: discord-social-sdk-${{ env.DISCORD_SDK_VERSION }}-${{ env.DISCORD_APP_ID }}-v3
-
-            - name: Prepare Discord Social SDK
-              if: ${{ steps.output.outputs.cache-hit != 'true' && steps.discordsdk.outputs.cache-hit != 'true' }}
-              env:
-                GH_TOKEN: ${{ secrets.DISCORD_SDK_TOKEN }}
-              run: |
-                set -euo pipefail
-                if [ -z "${GH_TOKEN:-}" ]; then
-                  echo "::notice::DISCORD_SDK_TOKEN is not set, building without Discord Rich Presence on Android"
-                  exit 0
-                fi
-                if ! gh api "repos/$DISCORD_SDK_REPO" --jq .full_name > /dev/null 2>&1; then
-                  echo "::error::DISCORD_SDK_TOKEN cannot see $DISCORD_SDK_REPO. Give the token access to that repository with Contents read, and approve it in the organization if it is pending"
-                  exit 1
-                fi
-                if ! gh api "repos/$DISCORD_SDK_REPO/releases/tags/$DISCORD_SDK_VERSION" --jq .tag_name > /dev/null 2>&1; then
-                  echo "::error::Release $DISCORD_SDK_VERSION was not found in $DISCORD_SDK_REPO"
-                  exit 1
-                fi
-                DOWNLOAD="$RUNNER_TEMP/discord-social-sdk"
-                rm -rf "$DOWNLOAD"
-                gh release download "$DISCORD_SDK_VERSION" -R "$DISCORD_SDK_REPO" -p '*.zip' -D "$DOWNLOAD"
-                LIB_DIR=$(haxelib path hxdiscord_rpc | head -n 1)
-                python3 -I "${LIB_DIR%/}/tools/prepare_social_sdk.py" "$(ls "$DOWNLOAD"/*.zip | head -n 1)" .discord-social-sdk --app-id "$DISCORD_APP_ID"
-                rm -rf "$DOWNLOAD"
-
-            - name: Save Discord Social SDK
-              if: ${{ steps.output.outputs.cache-hit != 'true' && steps.discordsdk.outputs.cache-hit != 'true' && hashFiles('.discord-social-sdk/gradle/build.gradle') != '' }}
-              uses: actions/cache/save@v4
-              with:
-                path: .discord-social-sdk
-                key: discord-social-sdk-${{ env.DISCORD_SDK_VERSION }}-${{ env.DISCORD_APP_ID }}-v3
-
             - name: Compile build
               if: ${{ steps.output.outputs.cache-hit != 'true' }}
               timeout-minutes: 50
@@ -340,7 +297,6 @@ jobs:
                 if [ -d "$HXCPP_COMPILE_CACHE" ]; then find "$HXCPP_COMPILE_CACHE" -type d -name "pch*" -prune -exec rm -rf {} +; fi
                 FLAGS=""
                 if [ -n "${BUILD_FLAGS:-}" ]; then FLAGS="-D $BUILD_FLAGS"; fi
-                if [ -f .discord-social-sdk/gradle/build.gradle ]; then FLAGS="$FLAGS -DDISCORD_SOCIAL_SDK=$GITHUB_WORKSPACE/.discord-social-sdk"; fi
                 unset CC CXX
                 export PATH="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
                 haxelib run lime build Project.xml android -$BUILD_MODE -arm64 $FLAGS < /dev/null

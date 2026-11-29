@@ -1,102 +1,78 @@
 D-Side Redux Mobile
 
-Hello! We hit single.
+<p align="center">
+  <img src="https://static.wikia.nocookie.net/fridaynightfunking/images/f/fc/DSideReduxLogo.png/revision/latest/scale-to-width/360?cb=20261128102908" alt="D-Side Redux Logo">
+</p><p align="center">
+  **Una adaptación móvil de D-Side Redux para Android.**
+</p>---
 
-Have fun with D-Side Redux Mobile, a mobile-focused adaptation of D-Side Redux powered by NightmareVision Mobile.
+Acerca del proyecto
 
-https://static.wikia.nocookie.net/fridaynightfunking/images/f/fc/DSideReduxLogo.png/revision/latest/scale-to-width/360?cb=20261128102908
+D-Side Redux Mobile es un port móvil de D-Side Redux, desarrollado sobre "NightmareVision Mobile" (https://github.com/BrenninhoTools/NightmareVision-Mobile).
 
----
+El objetivo del proyecto es llevar la experiencia original de D-Side Redux a dispositivos Android, conservando su contenido, identidad visual y jugabilidad, mientras se incorporan adaptaciones específicas para pantallas táctiles.
 
-About the Port
+Características
 
-D-Side Redux Mobile is a mobile adaptation built on top of "NightmareVision Mobile" (https://github.com/BrenninhoTools/NightmareVision-Mobile).
+- Adaptación para dispositivos Android.
+- Controles táctiles para jugar sin teclado físico.
+- Compatibilidad con pantallas panorámicas (Wide).
+- Mejoras de compatibilidad para la carga de recursos y atlas.
+- Optimizaciones orientadas a dispositivos móviles.
+- Conservación del contenido original de D-Side Redux.
 
-This project aims to bring the D-Side Redux experience to Android devices while preserving its original content and gameplay.
+Proyecto base
 
-Features
+Este port utiliza como base:
 
-- Android-focused optimizations.
-- Mobile touchscreen controls.
-- Widescreen support improvements.
-- Flixel Animate atlas loading fixes and compatibility work.
-- Mobile-friendly gameplay experience.
-- GitHub Actions build workflow.
+"NightmareVision Mobile" (https://github.com/BrenninhoTools/NightmareVision-Mobile)
 
-Some features may still be under development.
+Desarrollado originalmente sobre el ecosistema de Psych Engine.
 
----
+Compilación
 
-How to Compile
+Requisitos
 
-Requirements
-
-- Haxe 4.3.6
-- Haxelib 4.2.0 or newer.
+- Haxe 4.3.6.
+- Haxelib 4.2.0 o superior.
 - Git.
-- Android SDK and NDK.
-- Java Development Kit (JDK).
-- Required libraries listed in ".hxpkg".
+- Android SDK y NDK.
+- Java JDK.
+- Las bibliotecas indicadas en ".hxpkg".
 
-Install Dependencies
+Instalación de dependencias
 
-Open a terminal in the project directory and run:
+Desde el directorio del proyecto:
 
 haxelib git hxpkg https://github.com/ADA-Funni/hxpkg add-hmm-compatibility
 haxelib run hxpkg install
 
-Setup Lime
-
-After installing the required libraries:
+Preparación de Lime
 
 haxelib run lime rebuild cpp -release
 
-Build
+Para obtener instrucciones adicionales sobre la configuración del entorno, consulta la documentación de "NightmareVision Mobile" (https://github.com/BrenninhoTools/NightmareVision-Mobile).
 
-For Windows:
+Créditos y agradecimientos
 
-haxelib run lime test windows -release
+Agradecimientos especiales a:
 
-For Android:
+- D-Side Redux Team: por crear el mod original.
+- BrenninhoTools: por NightmareVision Mobile, la base de este port.
+- ShadowMario y colaboradores: por Psych Engine.
+- Nebula_Zorua: por EXE Psych Fork y su backend de Modcharts.
+- Rozebud: por las contribuciones al Chart Editor.
+- FunkinCrew: por sus forks de Lime, OpenFL y HXCPP.
+- MaybeMaru: por MoonChart y Flixel Animate.
 
-haxelib run lime build android -release
+Aviso
 
-Additional Android SDK/NDK configuration may be required.
+Este proyecto es un port no oficial desarrollado con fines de preservación y compatibilidad móvil.
 
----
-
-Special Thanks
-
-- ShadowMario and the Psych Engine team for "Psych Engine" (https://github.com/ShadowMario/FNF-PsychEngine).
-
-- BrenninhoTools and the NightmareVision team for "NightmareVision Mobile" (https://github.com/BrenninhoTools/NightmareVision-Mobile), which serves as the foundation for this port.
-
-- Nebula_Zorua for "EXE Psych Fork" (https://github.com/nebulazorua/exe-psych-fork) and its Modchart backend.
-
-- Rozebud for the Chart Editor little buddies and "FPS Plus" (https://github.com/ThatRozebudDude/FPS-Plus-Public).
-
-- FunkinCrew for their "Lime" (https://github.com/FunkinCrew/lime), "OpenFL" (https://github.com/FunkinCrew/openfl) and "Hxcpp" (https://github.com/FunkinCrew/hxcpp) forks.
-
-- MaybeMaru for "MoonChart" (https://github.com/MaybeMaru/moonchart) and "Flixel Animate" (https://github.com/MaybeMaru/flixel-animate).
-
-- DuskieWhy for the original NightmareVision project and its contributions.
-
-- The D-Side Redux team for the original mod and its content.
+Todos los derechos de los recursos originales pertenecen a sus respectivos autores y creadores.
 
 ---
 
-Project Information
+D-Side Redux Mobile
 
-Project: D-Side Redux Mobile
-Developer / Port Maintainer: HendrixFunker
-Base Engine: NightmareVision Mobile
-Original Engine: Psych Engine
-Target Platform: Android
-
-This is an unofficial community port. All original assets, trademarks and contributions belong to their respective owners.
-
----
-
-Have fun playing D-Side Redux on mobile!
-
-Made by HendrixFunker.
+Port móvil desarrollado por HendrixFunker.

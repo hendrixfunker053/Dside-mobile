@@ -18,6 +18,9 @@ class Init extends FlxState
 {
 	override public function create():Void
 	{
+		// Make Adobe Animate/BTA atlases use the same dynamic asset backend as mods.
+		funkin.backend.FlxAnimateAssetBridge.install();
+
 		// load settings/save
 		step('controls');
 		funkin.input.Controls.init();

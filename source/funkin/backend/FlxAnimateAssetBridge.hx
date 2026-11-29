@@ -47,11 +47,13 @@ class FlxAnimateAssetBridge
     {
         var content:String = FunkinAssets.getContent(path);
 
-        // Keep Animation.json content compatible with FlxAnimate.
+        // Remove UTF-8 BOM if present.
+        if (content.length > 0 && content.charCodeAt(0) == 0xFEFF)
+            content = content.substr(1);
+
+        // Normalize Animation.json line endings.
         if (path.toLowerCase().endsWith("animation.json"))
-        {
             content = content.replace("\r\n", "\n");
-        }
 
         return content;
     }
@@ -75,7 +77,7 @@ class FlxAnimateAssetBridge
     /**
      * Lists files from mods or packaged assets.
      *
-     * Keep the optional parameters identical to FlxAnimateAssets.list.
+     * Returned paths must be relative to the requested directory.
      */
     static function listAssets(
         path:String,
@@ -87,23 +89,32 @@ class FlxAnimateAssetBridge
         var result:Array<String> = [];
 
         var prefix:String = path;
-        if (!prefix.endsWith("/")) prefix += "/";
+        if (!prefix.endsWith("/"))
+            prefix += "/";
 
         #if (MODS_ALLOWED || ASSET_REDIRECT)
-        if (FileSystem.exists(path) && FileSystem.isDirectory(path))
+        var root:String = path;
+
+        while (root.length > 1 && root.endsWith("/"))
+            root = root.substr(0, root.length - 1);
+
+        if (FileSystem.exists(root) && FileSystem.isDirectory(root))
         {
-            collectFiles(path, result, includeSubDirectories);
+            collectFiles(root, "", result, includeSubDirectories);
             return result;
         }
         #end
 
+        // Fallback for packaged assets.
         for (asset in Assets.list())
         {
-            if (!asset.startsWith(prefix)) continue;
+            if (!asset.startsWith(prefix))
+                continue;
 
             var relative:String = asset.substr(prefix.length);
 
-            if (relative.length == 0) continue;
+            if (relative.length == 0)
+                continue;
 
             if (!includeSubDirectories && relative.contains("/"))
                 continue;
@@ -118,29 +129,42 @@ class FlxAnimateAssetBridge
     #if (MODS_ALLOWED || ASSET_REDIRECT)
     /**
      * Recursively collects files from a filesystem directory.
+     *
+     * Example:
+     * spritemap1.json
+     * spritemap1.png
+     * subfolder/file.json
      */
     static function collectFiles(
-        directory:String,
+        root:String,
+        relativeDir:String,
         output:Array<String>,
         recursive:Bool
     ):Void
     {
-        if (!FileSystem.exists(directory) || !FileSystem.isDirectory(directory))
+        var current:String = relativeDir.length == 0
+            ? root
+            : root + "/" + relativeDir;
+
+        if (!FileSystem.exists(current) || !FileSystem.isDirectory(current))
             return;
 
-        for (entry in FileSystem.readDirectory(directory))
+        for (entry in FileSystem.readDirectory(current))
         {
-            var fullPath:String = directory + "/" + entry;
+            var relative:String = relativeDir.length == 0
+                ? entry
+                : relativeDir + "/" + entry;
+
+            var fullPath:String = root + "/" + relative;
 
             if (FileSystem.isDirectory(fullPath))
             {
                 if (recursive)
-                    collectFiles(fullPath, output, true);
+                    collectFiles(root, relative, output, true);
             }
-            else
+            else if (!output.contains(relative))
             {
-                if (!output.contains(fullPath))
-                    output.push(fullPath);
+                output.push(relative);
             }
         }
     }
